@@ -1,0 +1,62 @@
+version: '3.8'
+
+services:
+  # Django Backend API
+  testpark:
+    image: 7171man/testpark:latest
+    container_name: testpark
+    ports:
+      - "8000:8000"
+    environment:
+      - DJANGO_DEBUG=False
+      - ALLOWED_HOSTS=*
+      - DATABASE_URL=sqlite:////app/db.sqlite3
+    volumes:
+      - testpark_data:/app/data
+    networks:
+      - testpark-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # React Frontend
+  frontend:
+    image: 7171man/testpark-frontend:latest
+    container_name: testpark-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - REACT_APP_API_URL=http://localhost:8000
+    networks:
+      - testpark-network
+    restart: unless-stopped
+
+  # Webhook Server
+  webhook:
+    image: 7171man/testpark-webhook:latest
+    container_name: testpark-webhook
+    ports:
+      - "8080:8080"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - NODE_ENV=production
+      - WEBHOOK_PORT=8080
+    networks:
+      - testpark-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+networks:
+  testpark-network:
+    driver: bridge
+
+volumes:
+  testpark_data:

@@ -1,0 +1,13 @@
+# Logs
+*.log
+
+# Environment variables
+.env
+.env.local
+
+# Docker volumes
+testpark_data/
+
+# System files
+.DS_Store
+Thumbs.db
